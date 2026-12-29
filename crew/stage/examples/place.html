@@ -1,0 +1,19 @@
+<script>
+// A drawn place that is alive: the background, a cut-out object and light move at different speeds, smoke rises, energy runs, and the camera arrives on the word that matters.
+const c=K.canvas(),at=w=>{const s=SAY.find(p=>p.w.toLowerCase().includes(w));return s?s.at:LONG*.5};
+const light=at('electricity'),turn=at('somebody'),wire=[[-60,1390],[230,1470],[520,1405],[820,1490],[1140,1400]];
+window.frame=t=>{
+  K.clear(c);
+  const near=K.mix(t,turn-.35,turn+.75),drift=K.mix(t,0,LONG,-1,1,'linear'),power=K.mix(t,light,light+.3);
+  K.cover(c,IMG.main,{zoom:1.12+.12*near,x:.5+drift*.18,y:.35+.3*near});
+  c.fillStyle=`rgba(6,10,30,${.42-.3*power})`;c.fillRect(0,0,1080,1920);
+  for(let i=0;i<9;i++){const x=60+K.rnd('w'+i)*960,y=1080+K.rnd('v'+i)*330,on=K.pop(t,light+.05+i*.05,.4);K.light(c,x+drift*-40,y,150*on,'#ffb547',.38+.08*Math.sin(t*9+i*3))}
+  K.camera(c,{zoom:1+.16*near,x:540-drift*46,y:1010,shift:K.shake(t,light,14)},()=>{
+    K.smoke(c,330,840,t,{size:150,rise:620,wind:170,alpha:.11,color:'#dfe6f5'});K.smoke(c,700,900,t+2,{size:120,rise:560,wind:190,alpha:.1,color:'#dfe6f5',seed:8});
+    K.line(c,wire,{color:'#1b2340',width:9,glow:0});if(power>0){K.line(c,wire,{color:'#7fe9ff',width:5,draw:power,glow:1});K.flow(c,wire,t-light,{count:5,speed:.75,size:46,alpha:power})}
+  });
+  if(IMG.robot){const up=K.pop(t,.25,.35);K.picture(c,IMG.robot,{x:800-drift*110,y:1560+(1-up)*700+Math.sin(t*2.2)*12,width:520*(1+.1*near),turn:.03*Math.sin(t*1.7),shadow:50});}
+  K.ring(c,540,1430,t,light,{color:'#7fe9ff',reach:900});K.dust(c,t,{color:'#ffd9a0',alpha:.35,count:60});K.vignette(c,.6);
+  K.say(c,t,{y:240,size:124,accent:'#7fe9ff',bright:['electricity','somebody']});
+};
+</script>

@@ -1,0 +1,21 @@
+<script>
+// An idea without a drawing: numbers enter a network, its lines learn, and the answer bursts out. The camera dives, pulls back and lands on the beat.
+const c=K.canvas(),at=w=>{const s=SAY.find(p=>p.w.toLowerCase().includes(w));return s?s.at:LONG*.5};
+const LAYERS=[4,6,6,3],node=(l,i)=>[165+l*250,1160+(i-(LAYERS[l]-1)/2)*172],learn=at('learn'),answer=Math.max(at('answer'),learn+1.2);
+const wires=[];LAYERS.slice(0,-1).forEach((n,l)=>{for(let i=0;i<n;i++)for(let j=0;j<LAYERS[l+1];j++)wires.push({l,i,j,good:K.rnd('g'+l+i+j)>.62})});
+window.frame=t=>{
+  K.clear(c);K.back(c,'#070b1f','#1b0f3a','#3a2bd0',540,1150);K.dust(c,t,{color:'#8fb4ff',alpha:.35});
+  const dive=K.mix(t,0,1.1,2.1,1,'out'),lean=K.mix(t,learn,answer,1,1.05),hit=K.pop(t,answer,.6);
+  K.camera(c,{x:540+K.mix(t,0,1.1,-250,0,'out'),y:1000,zoom:dive*lean*(1+.05*Math.exp(-30*(t-answer)**2)),turn:.02*K.noise(t*.5,4),shift:K.shake(t,answer,22)},()=>{
+    for(const w of wires){const a=node(w.l,w.i),b=node(w.l+1,w.j),grow=K.mix(t,.15+w.l*.28,.75+w.l*.28,0,1,'out'),know=K.mix(t,learn+K.rnd('k'+w.l+w.i+w.j)*.8,learn+1+K.rnd('k'+w.l+w.i+w.j)*.5);
+      K.line(c,[a,b],{color:w.good?'#66f0ff':'#6a6fb5',width:w.good?2+know*2.6:2.4,draw:grow,glow:w.good?.2+know*.55:0,alpha:w.good?.45+.55*know:.4*(1-know*.75)});
+      if(w.good&&know>.3)K.flow(c,[a,b],t+K.rnd('f'+w.i+w.j),{count:1,speed:.9,size:22,color:'#bff8ff',alpha:know})}
+    if(t<learn)for(let q=0;q<4;q++){const go=.9+q*.75,f=K.mix(t,go,go+.7,0,1,'linear');if(f>0&&f<1)for(let i=0;i<4;i++){const w=[0,1,2].map(l=>node(l,Math.floor(K.rnd('q'+q+l+i)*LAYERS[l]))).concat([node(3,q%2?0:2)]),[x,y]=K.along(w,f);K.spark(c,x,y,60,'#ff4d6d',.9)}K.ring(c,...node(3,q%2?0:2),t,go+.7,{color:'#ff4d6d',reach:190})}    // Wrong guesses.
+    LAYERS.forEach((n,l)=>{for(let i=0;i<n;i++){const [x,y]=node(l,i),k=K.pop(t,.1+l*.26+i*.05,.55);if(k<=0)continue;const last=l===3&&i===1,r=(last?44+26*hit:34)*k*(1+.05*Math.sin(t*3+i+l));
+      K.light(c,x,y,r*3.4,last&&hit>0?'#ffd23f':'#5b7dff',.5+.4*hit*last);c.beginPath();c.arc(x,y,r,0,7);const g=c.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r);g.addColorStop(0,last&&hit>0?'#fff6d0':'#dfe8ff');g.addColorStop(1,last&&hit>0?'#ff9d1e':'#3a54d8');c.fillStyle=g;c.fill()}});
+    ['0.8','0.1','0.5','0.3'].forEach((n,i)=>{const [x,y]=node(0,i),f=K.mix(t,.1+i*.12,.7+i*.12,0,1,'back');c.globalAlpha=K.clamp(f);c.font='700 40px Consolas';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#06102e';c.fillText(n,x-(1-f)*200,y+2);c.globalAlpha=1});
+    const [x,y]=node(3,1);K.ring(c,x,y,t,answer,{color:'#ffd23f'});K.ring(c,x,y,t,answer+.12,{color:'#ffffff',reach:760});K.burst(c,x,y,t,answer,{reach:560,count:60});
+  });
+  K.vignette(c,.55);K.say(c,t,{y:270,size:122,accent:'#66f0ff',bright:['learn','learns','answer']});
+};
+</script>

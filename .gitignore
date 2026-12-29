@@ -1,0 +1,30 @@
+# Python environments, caches and test output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Rendered media
+*.mp4
+*.wav
+*.mp3
+*.blend
+*.bin
+*.jpg
+*.png
+*.pdf
+# Notes for the work itself, credentials and data
+docs/
+.superpowers/
+HANDOFF.md
+.env*
+openclaw.json
+*.log
+*.dpapi
+*.sqlite*
+*.request.json
